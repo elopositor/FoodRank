@@ -1,15 +1,16 @@
 <h1 align="center">Food Rank Challenge</h1>
 
 <p align="center">
-  <b>App de bienestar nutricional para grupos pequeños:<br>
-  subes lo que comes, el grupo lo puntúa y el ranking hace el resto.</b>
+  <b>App de bienestar para grupos pequeños: subes lo que comes, el grupo lo puntúa,<br>
+  y la app cruza esas comidas con cómo te encuentras después.</b>
 </p>
 
 <p align="center">
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white">
   <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white">
   <img alt="Firebase" src="https://img.shields.io/badge/Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black">
-  <img alt="Prototipo web" src="https://img.shields.io/badge/prototipo-HTML%20%2B%20JS-E34F26?style=flat-square&logo=html5&logoColor=white">
+  <img alt="Hilt" src="https://img.shields.io/badge/Hilt-2C4AA8?style=flat-square">
+  <img alt="Gemini" src="https://img.shields.io/badge/Gemini%202.5%20Flash-8E75B2?style=flat-square&logo=googlegemini&logoColor=white">
   <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-blue?style=flat-square">
 </p>
 
@@ -17,108 +18,147 @@
 
 ## La idea
 
-Comer mal casi nunca es un problema de información: es un problema de **inercia**. Sabes lo
-que deberías comer y aun así abres la nevera y coges lo de siempre, porque nadie lo ve y no
-pasa nada.
+Comer mal casi nunca es un problema de información: es un problema de **inercia**. Sabes lo que
+deberías comer y aun así abres la nevera y coges lo de siempre, porque nadie lo ve y no pasa
+nada.
 
 Food Rank Challenge le pone testigos. Cada comida se fotografía y **el resto del grupo la
-puntúa**: pareja, familia, compañeros de piso, un grupo de amigos. Saber que alguien va a
-puntuar el plato cambia la decisión *antes* de cocinarlo, que es justo donde se decide todo.
+puntúa** sobre unos criterios que el propio grupo define. Y como la app registra también cómo te
+encuentras —digestión, piel, energía, sueño—, con el tiempo deja de ser un juego y empieza a
+enseñar **qué comidas te sientan mal**.
 
-No es una red social. Está pensada para **grupos cerrados de 2 a 15 personas** con relación
-real entre ellas. Diseñarla para desconocidos destruiría lo único que la hace funcionar: que
-te importe lo que opine quien puntúa.
+No es una red social. Está pensada para **grupos cerrados** con relación real entre ellos:
+pareja, familia, compañeros de piso. Diseñarla para desconocidos destruiría lo único que la hace
+funcionar, que es que te importe quién puntúa.
 
-## Qué hay en este repositorio
-
-| | |
-|---|---|
-| 🧭 **[Estrategia de producto](docs/01-estrategia-de-producto.md)** | Para quién es, qué problema resuelve, qué entra en el MVP y —sobre todo— **qué se deja fuera y por qué** |
-| 🏗️ **[Arquitectura técnica](docs/02-arquitectura-tecnica.md)** | Stack, modelo de datos, estructura del proyecto, reglas de seguridad de Firestore, notificaciones y plan por sprints |
-| 📱 **[Prototipo web](prototipo-web/)** | Prototipo funcional del flujo completo, en un solo HTML. Se abre con doble clic |
-
-## El prototipo
-
-Un HTML autocontenido, sin dependencias ni servidor: guarda en `localStorage`, así que basta
-con abrir [`prototipo-web/index.html`](prototipo-web/index.html) en cualquier navegador para
-recorrer el circuito entero —subir comida, puntuar la de otro, ver el ranking del día—.
+## La app
 
 <table>
   <tr>
     <td align="center"><b>Feed del grupo</b></td>
-    <td align="center"><b>Subir comida</b></td>
-    <td align="center"><b>Ranking del día</b></td>
+    <td align="center"><b>Evaluar una comida</b></td>
+    <td align="center"><b>Bienestar diario</b></td>
+    <td align="center"><b>Seguimiento de la piel</b></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/img/feed.png" alt="Feed con las comidas del grupo"></td>
-    <td valign="top"><img src="docs/img/upload.png" alt="Pantalla de subir comida"></td>
-    <td valign="top"><img src="docs/img/ranking.png" alt="Ranking diario del grupo"></td>
+    <td valign="top"><img src="docs/img/app-feed.jpg" alt="Feed con las comidas del grupo y las pendientes de evaluar"></td>
+    <td valign="top"><img src="docs/img/app-evaluar.jpg" alt="Pantalla de evaluación con varios parámetros y su media"></td>
+    <td valign="top"><img src="docs/img/app-bienestar.jpg" alt="Registro diario de ánimo, energía, sueño y ansiedad"></td>
+    <td valign="top"><img src="docs/img/app-piel.jpg" alt="Mapa facial con el histórico de marcas por fecha"></td>
   </tr>
 </table>
 
-<details>
-<summary><b>Entrada y perfil</b> (pulsa para ver)</summary>
-<br>
-<table>
-  <tr>
-    <td valign="top" width="50%"><img src="docs/img/login.png" alt="Pantalla de entrada"></td>
-    <td valign="top" width="50%"><img src="docs/img/profile.png" alt="Perfil con estadísticas"></td>
-  </tr>
-</table>
-</details>
+Seis secciones: **Inicio** (el feed y lo que tienes pendiente de puntuar), **Ranking** (diario,
+semanal, mensual y global), **Bienestar**, **Piel**, **Digestión** y **Mi perfil**.
+
+Lo que más se sale de lo previsto es el **módulo digestivo**: registro de deposiciones con
+escala de Bristol, gases, síntomas, etiquetas de alimento propias, índices calculados y un
+sistema de avisos (`HealthWarning`) que salta, por ejemplo, tras tres días sin deposición. Tiene
+además sus propios ajustes de privacidad, porque no todo lo que se registra ahí se comparte con
+el grupo.
 
 ## Cómo funciona
 
 ```mermaid
 flowchart TD
     A["Subes la comida<br/>foto + tipo + comentario"] --> B["Queda pendiente<br/>para el resto del grupo"]
-    B --> C["Cada miembro la puntúa<br/>sobre varios parámetros"]
+    B --> C["Cada miembro la puntúa<br/>sobre los parámetros del grupo"]
     C --> D["Media de la comida"]
-    D --> E["Ranking del día<br/>y de la semana"]
-    E --> F["Perfil: histórico,<br/>media y mejor plato"]
-    B -.->|"push"| G["Aviso: tienes<br/>comidas por puntuar"]
+    D --> E["Ranking diario,<br/>semanal y global"]
+    A --> F["Evaluación automática<br/>con Gemini"]
+    G["Registro de bienestar,<br/>piel y digestión"] --> H["Cruce comida ↔ cómo te sienta"]
+    B -.->|"push"| I["Aviso: tienes<br/>comidas por puntuar"]
 ```
 
-Dos reglas sostienen el diseño:
+Tres reglas sostienen el diseño:
 
 - **No puedes puntuarte a ti mismo.** Sin eso el ranking no vale nada.
-- **Lo pendiente se ve.** Las comidas que el grupo aún no ha puntuado salen destacadas y
-  generan aviso, porque un ranking a medio votar no dice nada.
+- **Lo pendiente se ve.** Las comidas sin puntuar salen destacadas y generan aviso, porque un
+  ranking a medio votar no dice nada.
+- **Los criterios los pone el grupo.** Cantidad, valor nutricional, adecuación y presentación son
+  solo los de partida: se pueden cambiar, reordenar y añadir los propios.
 
-## La app Android
+## Arquitectura
 
-La versión que está en uso es una app nativa. Stack real, tal y como está construida:
+MVVM sobre Clean Architecture en tres capas, con Hilt inyectando las dependencias. El código
+recuperado enseña **9 repositorios**, **38 modelos de dominio** y **14 módulos de pantalla**.
 
-| Capa | Tecnología |
+| Capa | Cómo está resuelto |
 |---|---|
-| Lenguaje y UI | Kotlin · Jetpack Compose · Material 3 |
-| Arquitectura | MVVM + Clean Architecture en tres capas, repositorios e inyección con Hilt |
-| Autenticación | Firebase Auth con Google Sign-In (Credential Manager) |
-| Datos | Cloud Firestore, en tiempo real |
-| Fotos | Firebase Storage, con compresión antes de subir |
-| Avisos | Firebase Cloud Messaging + recordatorios locales con `AlarmManager` |
+| UI | Jetpack Compose y Material 3, con Compose Navigation |
+| Inyección | Hilt (Dagger) |
+| Datos | Cloud Firestore, 15 colecciones (`meals`, `evaluations`, `skin`, `bowelMovements`, `parameters`…) |
+| Sesión | Firebase Auth anónimo; el usuario entra por nombre contra la colección `users` y la sesión se guarda en `SharedPreferences` |
+| Imágenes | Se comprimen a JPEG al 85 % en el dispositivo antes de subirlas |
+| IA | Gemini 2.5 Flash evalúa la comida a partir de la foto |
+| Avisos | Firebase Cloud Messaging, más recordatorios locales con `AlarmManager` que sobreviven al reinicio |
 | Mínimo | Android 8.0 (API 26) |
 
-> **Sobre el código fuente.** El proyecto Android **no está en este repositorio**: se perdió
-> y solo se conserva la APK compilada. Lo que sí se conserva íntegro es el diseño —los dos
-> documentos de `docs/` bastan para reconstruirlo— y el prototipo, que es la referencia
-> funcional de todas las pantallas. Reconstruirlo sobre esa base es trabajo pendiente, no una
-> incógnita.
+### El código
+
+El proyecto Android original **se perdió**. En [`referencia/`](referencia/) está el código de la
+v19 recuperado con jadx a partir de la APK: no compila tal cual —es Java descompilado de
+Kotlin— pero conserva íntegra la estructura y la lógica, y basta para reconstruir la app. El
+[LEEME](referencia/LEEME.md) explica qué se conserva, qué son los artefactos del compilador y
+cómo regenerarlo.
+
+Se conservan además los dos documentos con los que se diseñó, que siguen siendo la mejor puerta
+de entrada al proyecto:
+
+| | |
+|---|---|
+| 🧭 **[Estrategia de producto](docs/01-estrategia-de-producto.md)** | Para quién es, qué problema resuelve, qué entra en el MVP y qué se deja fuera |
+| 🏗️ **[Arquitectura técnica](docs/02-arquitectura-tecnica.md)** | Stack, modelo de datos, reglas de seguridad, notificaciones y plan por sprints |
+
+## El prototipo
+
+Antes de la app hubo un prototipo del flujo completo: un HTML autocontenido, sin dependencias ni
+servidor, que guarda en `localStorage`. Se abre con doble clic
+[`prototipo-web/index.html`](prototipo-web/index.html) y se recorre el circuito entero.
+
+<details>
+<summary><b>Ver el prototipo</b></summary>
+<br>
+<table>
+  <tr>
+    <td align="center"><b>Feed</b></td>
+    <td align="center"><b>Subir comida</b></td>
+    <td align="center"><b>Ranking</b></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/img/feed.png" alt="Feed del prototipo"></td>
+    <td valign="top"><img src="docs/img/upload.png" alt="Pantalla de subir comida del prototipo"></td>
+    <td valign="top"><img src="docs/img/ranking.png" alt="Ranking del prototipo"></td>
+  </tr>
+</table>
+</details>
 
 ## Decisiones de producto
 
-Lo interesante del proyecto no es lo que hace, sino lo que se decidió **no** hacer:
+Lo interesante no es solo lo que hace, sino dónde la realidad se apartó del plan:
 
-| Decisión | Por qué |
+| Decisión | Qué pasó |
 |---|---|
-| Grupos cerrados de 2 a 15 personas | Con desconocidos las puntuaciones dejan de importar. El valor está en la relación previa |
-| El registro de síntomas sale del MVP | Subir un plato es social y divertido; anotar hinchazón o acné es privado. Mezclarlos en la misma pantalla estropea las dos cosas |
-| Gamificación aplazada a la fase 2 | Medallas, rachas y logros añaden complejidad sin tocar el núcleo. Primero tiene que funcionar el circuito de subir, puntuar y comparar |
-| Sin conteo de calorías | Existen veinte apps que lo hacen mejor y ninguna consigue que las uses tres meses seguidos |
-| Fotos comprimidas antes de subir | El plan gratuito de Firebase Storage es finito y una foto de 4 MB por comida lo agota en semanas |
+| Grupos cerrados de 2 a 15 personas | Se mantuvo. Con desconocidos las puntuaciones dejan de importar |
+| Sin conteo de calorías | Se mantuvo. Hay veinte apps que lo hacen mejor y ninguna consigue que las uses tres meses |
+| Fotos comprimidas antes de subir | Se mantuvo, al 85 % de calidad. Una foto de 4 MB por comida agota cualquier plan gratuito en semanas |
+| **El registro de síntomas fuera del MVP** | **No se cumplió.** El documento de producto recomendaba dejarlo fuera porque mezcla lo social con lo íntimo. Acabó siendo el módulo más desarrollado de la app, y con razón: es lo que convierte el juego en algo útil. La solución al conflicto no fue quitarlo, sino darle ajustes de privacidad propios |
+| Gamificación aplazada a la fase 2 | Se cumplió. Medallas y rachas siguen sin estar; primero tenía que funcionar el circuito |
+| Parámetros de evaluación fijos | Se quedó corto. Acabaron siendo configurables por el usuario, con orden y valores por defecto propios |
 
-El detalle de cada una, con las alternativas descartadas, está en la
-[estrategia de producto](docs/01-estrategia-de-producto.md).
+## Estado y deuda técnica
+
+Es un proyecto en uso real, no un ejercicio, y tiene lo que tienen los proyectos en uso real:
+
+- **Había una clave de API en el código.** La de Gemini estaba escrita como literal y, por
+  tanto, embebida en la APK. Está retirada de la copia publicada, pero eso no la desactiva:
+  toca **rotarla** y servirla desde un backend o Remote Config.
+- **Las fotos van a un alojamiento público.** Se suben a `catbox.moe` sin autenticación, así
+  que quien tenga la URL ve la imagen. Para fotos de comida de un grupo cerrado, lo coherente
+  es Firebase Storage con reglas por grupo.
+- **Lo que se distribuye es un build `debug`**, sin minificar ni ofuscar.
+- **La APK no se publica aquí**, ni como release ni como artefacto: la app se conecta a una base
+  de datos real con datos de personas.
 
 ## Licencia
 
