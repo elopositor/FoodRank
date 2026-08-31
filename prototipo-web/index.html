@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Food Rank Challenge</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:'Inter',sans-serif;background:#0a0a0f;color:#e8e8f0;line-height:1.5;min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#6c5ce7;border-radius:4px}
+:root{
+--accent:#6c5ce7;--accent2:#a29bfe;--bg1:#0a0a0f;--bg2:#12121a;--bg3:#1a1a2e;--bg4:#222240;--bginput:#16162a;
+--success:#00b894;--warn:#fdcb6e;--danger:#e17055;--info:#74b9ff;
+--txt1:#e8e8f0;--txt2:#9090a8;--txt3:#5a5a72;
+--border:rgba(108,92,231,.15);--border2:rgba(255,255,255,.06);
+--gold:#ffd700;--silver:#c0c0c0;--bronze:#cd7f32;
+--r:12px;--nav:64px;--top:56px;
+}
+img{max-width:100%;display:block}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+
+/* ---- APP ---- */
+#app{min-height:100vh;display:flex;flex-direction:column}
+
+/* ---- TOPBAR ---- */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--top);background:rgba(18,18,26,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.topbar-title{font-size:1.1rem;font-weight:700;background:linear-gradient(135deg,#6c5ce7,#a29bfe);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.topbar-btn{width:36px;height:36px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;transition:.2s}
+.topbar-btn:hover{background:var(--bg4);border-color:var(--accent)}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-back{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--txt1);padding:4px}
+
+/* ---- CONTENT ---- */
+.main{flex:1;padding:calc(var(--top) + 8px) 16px calc(var(--nav) + 16px);max-width:500px;margin:0 auto;width:100%}
+
+/* ---- BOTTOM NAV ---- */
+.bnav{position:fixed;bottom:0;left:0;right:0;height:var(--nav);background:rgba(18,18,26,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border2);display:flex;align-items:center;justify-content:space-around;z-index:100;padding-bottom:env(safe-area-inset-bottom,0)}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 12px;border-radius:var(--r);cursor:pointer;background:none;border:none;color:var(--txt3);min-width:56px;position:relative;transition:.15s}
+.bnav-item.active{color:var(--accent2)}
+.bnav-item.active::after{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:3px;background:linear-gradient(135deg,#6c5ce7,#a29bfe);border-radius:0 0 3px 3px}
+.bnav-icon{font-size:1.4rem;line-height:1}
+.bnav-label{font-size:.6rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.bnav-upload{position:relative;top:-12px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#6c5ce7,#a29bfe);box-shadow:0 0 20px rgba(108,92,231,.4);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;border:3px solid var(--bg1);cursor:pointer;transition:.25s}
+.bnav-upload:hover{transform:scale(1.1);box-shadow:0 0 40px rgba(108,92,231,.6)}
+.bnav-badge{position:absolute;top:2px;right:4px;width:18px;height:18px;border-radius:50%;background:var(--danger);color:#fff;font-size:.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg1)}
+
+/* ---- SCREENS ---- */
+.screen{display:none;animation:fadeIn .3s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---- LOGIN ---- */
+.login{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center}
+.login-logo{font-size:4rem;margin-bottom:8px;animation:pulse 2s infinite}
+.login-t{font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,#6c5ce7,#a29bfe);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px}
+.login-sub{color:var(--txt2);font-size:.9rem;margin-bottom:32px}
+.login-users{display:flex;gap:12px;width:100%;max-width:340px}
+.login-ubtn{flex:1;padding:20px 16px;background:var(--bg3);border:2px solid var(--border);border-radius:16px;cursor:pointer;transition:.25s;display:flex;flex-direction:column;align-items:center;gap:10px}
+.login-ubtn:hover{border-color:var(--accent);background:var(--bg4);transform:translateY(-3px);box-shadow:0 0 30px rgba(108,92,231,.2)}
+.login-avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#6c5ce7,#a29bfe);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:#fff}
+.login-uname{font-weight:600;font-size:.95rem;color:var(--txt1)}
+
+/* ---- BTNS ---- */
+.btn{padding:14px 24px;border-radius:var(--r);font-weight:600;font-size:.95rem;cursor:pointer;border:none;transition:.25s;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn-p{background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;box-shadow:0 0 20px rgba(108,92,231,.4)}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 0 30px rgba(108,92,231,.5)}
+.btn-s{background:var(--bg3);color:var(--txt1);border:1px solid var(--border)}
+.btn-sm{padding:8px 16px;font-size:.8rem;border-radius:8px;width:auto}
+.btn-rate{padding:8px 20px;background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;border:none;border-radius:8px;font-weight:600;font-size:.8rem;cursor:pointer;transition:.25s}
+.btn-rate:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(108,92,231,.4)}
+
+/* ---- PENDING BANNER ---- */
+.pending{background:rgba(253,203,110,.12);border:1px solid rgba(253,203,110,.25);border-radius:var(--r);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;cursor:pointer;transition:.15s}
+.pending:hover{background:rgba(253,203,110,.18)}
+.pending-txt{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:500;color:var(--warn)}
+.pending-act{font-size:.75rem;font-weight:700;color:var(--warn);text-transform:uppercase;letter-spacing:.5px}
+
+/* ---- MEAL CARD ---- */
+.mcard{background:var(--bg3);border:1px solid var(--border2);border-radius:16px;overflow:hidden;margin-bottom:16px;transition:.25s;animation:slideUp .4s ease}
+.mcard:hover{border-color:var(--border);box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.mcard-head{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.mcard-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6c5ce7,#a29bfe);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;color:#fff;flex-shrink:0}
+.mcard-uinfo{flex:1}
+.mcard-uname{font-weight:600;font-size:.9rem}
+.mcard-meta{font-size:.73rem;color:var(--txt3);display:flex;align-items:center;gap:6px}
+.mtype{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:.68rem;font-weight:600;text-transform:uppercase}
+.mtype-b{background:rgba(253,203,110,.15);color:#fdcb6e}
+.mtype-l{background:rgba(0,184,148,.15);color:#00b894}
+.mtype-d{background:rgba(108,92,231,.15);color:#a29bfe}
+.mtype-s{background:rgba(225,112,85,.15);color:#e17055}
+.mcard-img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--bg2)}
+.mcard-imgph{width:100%;aspect-ratio:4/3;background:linear-gradient(135deg,var(--bg2),var(--bg3));display:flex;align-items:center;justify-content:center;font-size:3rem;opacity:.5}
+.mcard-body{padding:12px 16px}
+.mcard-comment{font-size:.85rem;color:var(--txt2);margin-bottom:8px;line-height:1.4}
+.mcard-foot{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--border2)}
+.mcard-score{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--warn);font-size:.95rem}
+.mcard-sc{font-size:.73rem;color:var(--txt3);font-weight:400}
+.mcard-rated{font-size:.75rem;color:var(--success);font-weight:600;display:flex;align-items:center;gap:4px}
+
+/* ---- UPLOAD ---- */
+.photopick{width:100%;aspect-ratio:4/3;border:2px dashed var(--border);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:.25s;background:var(--bg3);margin-bottom:20px;overflow:hidden;position:relative}
+.photopick:hover{border-color:var(--accent);background:var(--bg4)}
+.photopick.has{border-style:solid;border-color:var(--success)}
+.photopick-icon{font-size:2.5rem;opacity:.6}
+.photopick-txt{font-size:.85rem;color:var(--txt3)}
+.photopick img{position:absolute;width:100%;height:100%;object-fit:cover}
+.photopick-rm{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.7);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;z-index:2}
+.slabel{font-size:.73rem;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.mtsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.mtopt{padding:12px;background:var(--bg3);border:2px solid var(--border);border-radius:var(--r);cursor:pointer;transition:.15s;display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:500}
+.mtopt:hover{border-color:var(--accent)}
+.mtopt.sel{border-color:var(--accent);background:rgba(108,92,231,.1);color:var(--accent2)}
+.tarea{width:100%;padding:14px 16px;background:var(--bginput);border:1px solid var(--border);border-radius:var(--r);color:var(--txt1);font-size:.9rem;outline:none;resize:vertical;min-height:70px;transition:.15s}
+.tarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,92,231,.15)}
+.ccount{text-align:right;font-size:.7rem;color:var(--txt3);margin-top:4px}
+
+/* ---- RATE ---- */
+.rate-preview{background:var(--bg3);border-radius:16px;overflow:hidden;margin-bottom:24px}
+.rate-img{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--bg2)}
+.rate-info{padding:12px 16px;display:flex;align-items:center;gap:10px}
+.rate-params{display:flex;flex-direction:column;gap:16px;margin-bottom:24px}
+.rate-p{background:var(--bg3);border-radius:var(--r);padding:16px}
+.rate-ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rate-pn{font-weight:600;font-size:.9rem}
+.rate-pv{font-weight:800;font-size:1.3rem;color:var(--accent2);min-width:36px;text-align:center}
+.rate-sl{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:var(--bginput);outline:none}
+.rate-sl::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#6c5ce7,#a29bfe);cursor:pointer;box-shadow:0 0 15px rgba(108,92,231,.4)}
+.rate-sl::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#6c5ce7;cursor:pointer;border:none}
+.rate-avg{text-align:center;padding:16px;background:var(--bg3);border-radius:16px;margin-bottom:16px;border:1px solid var(--border)}
+.rate-avl{font-size:.73rem;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.rate-avs{font-size:2.5rem;font-weight:900;background:linear-gradient(135deg,#6c5ce7,#a29bfe);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* ---- RANKING ---- */
+.rtabs{display:flex;background:var(--bg3);border-radius:var(--r);padding:4px;margin-bottom:20px;border:1px solid var(--border2)}
+.rtab{flex:1;padding:10px;text-align:center;border-radius:8px;cursor:pointer;font-weight:600;font-size:.85rem;color:var(--txt3);background:none;border:none;transition:.15s}
+.rtab.active{background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.rdate{font-size:.8rem;color:var(--txt3);margin-bottom:16px;text-align:center}
+.rlist{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.ritem{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg3);border-radius:var(--r);border:1px solid var(--border2);animation:slideUp .4s ease}
+.ritem:first-child{border-color:rgba(255,215,0,.3);background:linear-gradient(135deg,rgba(255,215,0,.05),var(--bg3))}
+.rpos{font-size:1.5rem;font-weight:900;width:36px;text-align:center}
+.rpos-1{color:var(--gold)}.rpos-2{color:var(--silver)}.rpos-3{color:var(--bronze)}
+.rav{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#6c5ce7,#a29bfe);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0}
+.rinfo{flex:1}
+.rname{font-weight:600;font-size:.95rem}
+.rdetail{font-size:.73rem;color:var(--txt3)}
+.rscore{font-size:1.3rem;font-weight:800;color:var(--warn)}
+.topmeal-t{font-size:.85rem;font-weight:700;color:var(--txt2);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+/* ---- PROFILE ---- */
+.prof-head{text-align:center;padding:20px 0 24px}
+.prof-av{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#6c5ce7,#a29bfe);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:#fff;margin:0 auto 12px;box-shadow:0 0 20px rgba(108,92,231,.4)}
+.prof-name{font-size:1.4rem;font-weight:700;margin-bottom:4px}
+.prof-since{font-size:.8rem;color:var(--txt3)}
+.prof-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:24px}
+.prof-stat{text-align:center;padding:14px 8px;background:var(--bg3);border-radius:var(--r);border:1px solid var(--border2)}
+.prof-sv{font-size:1.4rem;font-weight:800;color:var(--accent2)}
+.prof-sl{font-size:.63rem;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.prof-sec{margin-bottom:20px}
+.prof-st{font-size:.85rem;font-weight:700;color:var(--txt2);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+
+/* ---- NOTE ---- */
+.dnote{background:var(--bg3);border-radius:16px;padding:16px;border:1px solid var(--border2)}
+.moodsel{display:flex;justify-content:space-around;margin-bottom:12px}
+.moodo{width:44px;height:44px;border-radius:50%;background:var(--bginput);border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:1.5rem;cursor:pointer;transition:.15s}
+.moodo:hover{background:var(--bg4);transform:scale(1.1)}
+.moodo.sel{border-color:var(--accent);background:rgba(108,92,231,.15);transform:scale(1.15);box-shadow:0 0 20px rgba(108,92,231,.4)}
+.notetxt{width:100%;padding:12px;background:var(--bginput);border:1px solid var(--border);border-radius:8px;color:var(--txt1);font-size:.85rem;outline:none;resize:none;min-height:60px}
+.notetxt:focus{border-color:var(--accent)}
+.note-ok{font-size:.75rem;color:var(--success);display:flex;align-items:center;gap:4px;margin-top:6px}
+
+/* ---- SETTINGS ---- */
+.setsec{margin-bottom:20px}
+.setsec-t{font-size:.73rem;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;padding-left:4px}
+.setitem{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--bg3);border-radius:4px;margin-bottom:2px;cursor:pointer;transition:.15s}
+.setitem:hover{background:var(--bg4)}
+.setitem:first-child{border-radius:var(--r) var(--r) 4px 4px}
+.setitem:last-child{border-radius:4px 4px var(--r) var(--r);margin-bottom:0}
+.setitem-l{display:flex;align-items:center;gap:12px}
+.setitem-icon{font-size:1.2rem;width:24px;text-align:center}
+.setitem-txt{font-size:.9rem;font-weight:500}
+.setitem-r{color:var(--txt3);font-size:.8rem}
+.setdanger{color:var(--danger)}
+.toggle{width:46px;height:26px;background:var(--bginput);border-radius:13px;position:relative;cursor:pointer;transition:.15s;border:1px solid var(--border)}
+.toggle.on{background:var(--accent);border-color:var(--accent)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+.toggle.on::after{left:22px}
+
+/* ---- HISTORY ---- */
+.hitem{display:flex;align-items:center;gap:12px;padding:10px;background:var(--bg3);border-radius:var(--r);margin-bottom:6px;cursor:pointer;transition:.15s}
+.hitem:hover{background:var(--bg4)}
+.hthumb{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--bg2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+.hinfo{flex:1}
+.htype{font-size:.85rem;font-weight:500}
+.hdate{font-size:.7rem;color:var(--txt3)}
+.hscore{font-size:1rem;font-weight:700;color:var(--warn)}
+
+/* ---- TOAST ---- */
+.toast{position:fixed;bottom:calc(var(--nav) + 16px);left:50%;transform:translateX(-50%) translateY(100px);padding:12px 24px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--txt1);font-size:.85rem;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:200;opacity:0;transition:.3s cubic-bezier(.4,0,.2,1);white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast-ok{border-color:var(--success)}.toast-err{border-color:var(--danger)}
+
+/* ---- EMPTY ---- */
+.empty{text-align:center;padding:40px 20px}
+.empty-i{font-size:3.5rem;margin-bottom:12px;opacity:.4}
+.empty-t{font-size:1.1rem;font-weight:600;margin-bottom:6px;color:var(--txt2)}
+.empty-tx{font-size:.85rem;color:var(--txt3);max-width:260px;margin:0 auto;line-height:1.5}
+
+.hidden{display:none!important}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ====== LOGIN ====== -->
+<div id="loginScreen" class="login">
+  <div class="login-logo">🍽️</div>
+  <div class="login-t">Food Rank Challenge</div>
+  <div class="login-sub">Mejora lo que comes, jugando con quienes te importan</div>
+  <div class="login-users">
+    <button class="login-ubtn" onclick="loginAs('Alex')">
+      <div class="login-avatar">A</div>
+      <div class="login-uname">Alex</div>
+    </button>
+    <button class="login-ubtn" onclick="loginAs('Lucía')">
+      <div class="login-avatar">N</div>
+      <div class="login-uname">Lucía</div>
+    </button>
+  </div>
+</div>
+
+<!-- ====== APP SHELL ====== -->
+<div id="appShell" class="hidden">
+
+  <!-- TOPBAR -->
+  <div class="topbar" id="topbar">
+    <div class="topbar-left">
+      <button class="topbar-back hidden" id="topbarBack" onclick="goBack()">←</button>
+      <div>
+        <div class="topbar-title" id="topbarTitle">Food Rank Challenge</div>
+      </div>
+    </div>
+    <button class="topbar-btn" onclick="nav('settings')">⚙️</button>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- FEED -->
+    <div id="s-feed" class="screen active">
+      <div id="pendingBanner" class="pending hidden" onclick="showPendingMeals()">
+        <div class="pending-txt">⚠️ <span id="pendingCount">0</span> comidas pendientes de evaluar</div>
+        <div class="pending-act">Ver →</div>
+      </div>
+      <div id="feedList"></div>
+      <div id="feedEmpty" class="empty hidden">
+        <div class="empty-i">📷</div>
+        <div class="empty-t">Sin comidas todavía</div>
+        <div class="empty-tx">¡Sube tu primera comida y empieza a competir!</div>
+      </div>
+    </div>
+
+    <!-- UPLOAD -->
+    <div id="s-upload" class="screen">
+      <div class="photopick" id="photoPicker" onclick="document.getElementById('fileInput').click()">
+        <div class="photopick-icon">📷</div>
+        <div class="photopick-txt">Toca para hacer foto o elegir de galería</div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" capture="environment" onchange="onPhotoSelected(event)">
+      <div class="slabel">Tipo de comida</div>
+      <div class="mtsel" id="mealTypeSelector">
+        <button class="mtopt" data-type="breakfast" onclick="selectMealType('breakfast',this)"><span>🥣</span> Desayuno</button>
+        <button class="mtopt" data-type="lunch" onclick="selectMealType('lunch',this)"><span>🍽️</span> Comida</button>
+        <button class="mtopt" data-type="dinner" onclick="selectMealType('dinner',this)"><span>🌙</span> Cena</button>
+        <button class="mtopt" data-type="snack" onclick="selectMealType('snack',this)"><span>🍿</span> Picoteo</button>
+      </div>
+      <div class="slabel">Comentario (opcional)</div>
+      <textarea class="tarea" id="mealComment" placeholder="Describe tu plato..." maxlength="280" oninput="updateCharCount()"></textarea>
+      <div class="ccount"><span id="charCount">0</span>/280</div>
+      <div style="height:16px"></div>
+      <button class="btn btn-p" onclick="submitMeal()">📤 Subir Comida</button>
+    </div>
+
+    <!-- RATE -->
+    <div id="s-rate" class="screen">
+      <div class="rate-preview" id="ratePreview"></div>
+      <div class="rate-params" id="rateParams"></div>
+      <div class="rate-avg">
+        <div class="rate-avl">Media de tu evaluación</div>
+        <div class="rate-avs" id="rateAvg">5.0</div>
+      </div>
+      <button class="btn btn-p" onclick="submitRating()">✅ Enviar Evaluación</button>
+    </div>
+
+    <!-- RANKING -->
+    <div id="s-ranking" class="screen">
+      <div class="rtabs">
+        <button class="rtab active" onclick="switchRankTab('daily',this)">Hoy</button>
+        <button class="rtab" onclick="switchRankTab('weekly',this)">Semana</button>
+      </div>
+      <div class="rdate" id="rankDate"></div>
+      <div class="rlist" id="rankList"></div>
+      <div id="rankEmpty" class="empty hidden">
+        <div class="empty-i">🏆</div>
+        <div class="empty-t">Sin datos todavía</div>
+        <div class="empty-tx">Sube comidas y evalúa para ver los rankings</div>
+      </div>
+      <div id="topMealSection" class="hidden">
+        <div class="topmeal-t">🏅 Top del período</div>
+        <div id="topMealCard"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="s-profile" class="screen">
+      <div class="prof-head">
+        <div class="prof-av" id="profAvatar">A</div>
+        <div class="prof-name" id="profName">Alex</div>
+        <div class="prof-since" id="profSince">Miembro desde abr 2026</div>
+      </div>
+      <div class="prof-stats">
+        <div class="prof-stat"><div class="prof-sv" id="profMeals">0</div><div class="prof-sl">Comidas</div></div>
+        <div class="prof-stat"><div class="prof-sv" id="profAvg">-</div><div class="prof-sl">Media</div></div>
+        <div class="prof-stat"><div class="prof-sv" id="profRatings">0</div><div class="prof-sl">Evaluaciones</div></div>
+      </div>
+      <div class="prof-sec">
+        <div class="prof-st">📝 Nota del día</div>
+        <div class="dnote">
+          <div class="moodsel" id="moodSelector">
+            <button class="moodo" data-mood="great" onclick="selectMood('great',this)">😊</button>
+            <button class="moodo" data-mood="good" onclick="selectMood('good',this)">🙂</button>
+            <button class="moodo" data-mood="neutral" onclick="selectMood('neutral',this)">😐</button>
+            <button class="moodo" data-mood="bad" onclick="selectMood('bad',this)">😞</button>
+            <button class="moodo" data-mood="terrible" onclick="selectMood('terrible',this)">🤢</button>
+          </div>
+          <textarea class="notetxt" id="noteText" placeholder="¿Cómo te sientes hoy?" maxlength="500" oninput="autoSaveNote()"></textarea>
+          <div class="note-ok hidden" id="noteSaved">✅ Nota guardada</div>
+        </div>
+      </div>
+      <div class="prof-sec">
+        <div class="prof-st">📋 Historial de comidas</div>
+        <div id="historyList"></div>
+        <div id="histEmpty" class="empty hidden">
+          <div class="empty-i">🍳</div>
+          <div class="empty-t">Sin comidas aún</div>
+          <div class="empty-tx">Sube tu primera comida</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="s-settings" class="screen">
+      <div class="setsec">
+        <div class="setsec-t">Cuenta</div>
+        <div class="setitem"><div class="setitem-l"><span class="setitem-icon">👤</span><span class="setitem-txt" id="setUser">Alex</span></div><div class="setitem-r">Conectado</div></div>
+      </div>
+      <div class="setsec">
+        <div class="setsec-t">Notificaciones</div>
+        <div class="setitem" onclick="toggleNotif(this)">
+          <div class="setitem-l"><span class="setitem-icon">🔔</span><span class="setitem-txt">Recordatorios</span></div>
+          <div class="toggle on" id="notifToggle"></div>
+        </div>
+      </div>
+      <div class="setsec">
+        <div class="setsec-t">Datos</div>
+        <div class="setitem" onclick="exportData()"><div class="setitem-l"><span class="setitem-icon">📤</span><span class="setitem-txt">Exportar datos</span></div><div class="setitem-r">→</div></div>
+        <div class="setitem" onclick="confirmClear()"><div class="setitem-l"><span class="setitem-icon">🗑️</span><span class="setitem-txt setdanger">Borrar todos los datos</span></div><div class="setitem-r">→</div></div>
+      </div>
+      <div class="setsec">
+        <div class="setsec-t">Sesión</div>
+        <div class="setitem" onclick="logout()"><div class="setitem-l"><span class="setitem-icon">🚪</span><span class="setitem-txt setdanger">Cerrar sesión</span></div><div class="setitem-r">→</div></div>
+      </div>
+      <div style="text-align:center;margin-top:24px;font-size:.75rem;color:var(--txt3)">Food Rank Challenge v1.0<br>Hecho con ❤️</div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bnav">
+    <button class="bnav-item active" data-screen="feed" onclick="nav('feed')">
+      <span class="bnav-icon">🏠</span><span class="bnav-label">Home</span>
+    </button>
+    <button class="bnav-item" data-screen="ranking" onclick="nav('ranking')">
+      <span class="bnav-icon">🏆</span><span class="bnav-label">Ranking</span>
+    </button>
+    <button class="bnav-upload" onclick="nav('upload')">+</button>
+    <button class="bnav-item" data-screen="profile" onclick="nav('profile')">
+      <span class="bnav-icon">👤</span><span class="bnav-label">Perfil</span>
+      <span class="bnav-badge hidden" id="pendBadge">0</span>
+    </button>
+    <button class="bnav-item" data-screen="settings" onclick="nav('settings')">
+      <span class="bnav-icon">⚙️</span><span class="bnav-label">Ajustes</span>
+    </button>
+  </nav>
+
+</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA LAYER =====
+const PARAMS = [
+  { key: 'quantity', name: 'Cantidad', icon: '📏' },
+  { key: 'quality', name: 'Calidad nutritiva', icon: '🥗' },
+  { key: 'presentation', name: 'Presentación', icon: '🎨' },
+  { key: 'balance', name: 'Equilibrio', icon: '⚖️' }
+];
+const MEAL_TYPES = {
+  breakfast: { label: 'Desayuno', icon: '🥣', cls: 'mtype-b' },
+  lunch: { label: 'Comida', icon: '🍽️', cls: 'mtype-l' },
+  dinner: { label: 'Cena', icon: '🌙', cls: 'mtype-d' },
+  snack: { label: 'Picoteo', icon: '🍿', cls: 'mtype-s' }
+};
+const MOODS = { great:'😊', good:'🙂', neutral:'😐', bad:'😞', terrible:'🤢' };
+
+let currentUser = null;
+let currentScreen = 'feed';
+let screenStack = [];
+let selectedMealType = null;
+let selectedPhoto = null;
+let ratingMealId = null;
+let selectedMood = null;
+let currentRankTab = 'daily';
+let noteTimeout = null;
+
+// ===== STORAGE =====
+function getData() {
+  const d = localStorage.getItem('frc_data');
+  return d ? JSON.parse(d) : { meals: [], ratings: [], notes: {} };
+}
+function saveData(d) { localStorage.setItem('frc_data', JSON.stringify(d)); }
+function genId() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
+function todayStr() { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function weekStr() { const d = new Date(); const jan1 = new Date(d.getFullYear(),0,1); const w = Math.ceil(((d - jan1)/86400000 + jan1.getDay()+1)/7); return d.getFullYear()+'-W'+String(w).padStart(2,'0'); }
+function fmtDate(ts) { const d = new Date(ts); return d.toLocaleDateString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
+function fmtDateShort(ts) { const d = new Date(ts); return d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}); }
+
+// ===== AUTH =====
+function loginAs(name) {
+  currentUser = name;
+  localStorage.setItem('frc_user', name);
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appShell').classList.remove('hidden');
+  loadApp();
+}
+
+function logout() {
+  currentUser = null;
+  localStorage.removeItem('frc_user');
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+function checkSession() {
+  const u = localStorage.getItem('frc_user');
+  if (u) loginAs(u);
+}
+
+// ===== NAVIGATION =====
+function nav(screen) {
+  if (screen === currentScreen) return;
+  screenStack.push(currentScreen);
+  showScreen(screen);
+}
+
+function goBack() {
+  const prev = screenStack.pop() || 'feed';
+  showScreen(prev);
+}
+
+function showScreen(screen) {
+  currentScreen = screen;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('s-' + screen);
+  if (el) el.classList.add('active');
+
+  // Update nav
+  document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+  const navBtn = document.querySelector(`.bnav-item[data-screen="${screen}"]`);
+  if (navBtn) navBtn.classList.add('active');
+
+  // Update topbar
+  const back = document.getElementById('topbarBack');
+  const title = document.getElementById('topbarTitle');
+  const isMain = ['feed','ranking','profile','settings'].includes(screen);
+  back.classList.toggle('hidden', isMain || screen === 'feed');
+  
+  const titles = { feed:'Food Rank Challenge', upload:'Subir Comida', rate:'Evaluar Comida', ranking:'Rankings', profile:'Mi Perfil', settings:'Ajustes' };
+  title.textContent = titles[screen] || 'Food Rank Challenge';
+
+  // Refresh data
+  if (screen === 'feed') renderFeed();
+  if (screen === 'ranking') renderRanking();
+  if (screen === 'profile') renderProfile();
+  if (screen === 'upload') resetUploadForm();
+}
+
+// ===== LOAD APP =====
+function loadApp() {
+  document.getElementById('setUser').textContent = currentUser;
+  renderFeed();
+  updatePendingBadge();
+}
+
+// ===== FEED =====
+function renderFeed() {
+  const data = getData();
+  const container = document.getElementById('feedList');
+  const emptyEl = document.getElementById('feedEmpty');
+  
+  // Sort by timestamp desc
+  const meals = [...data.meals].sort((a, b) => b.ts - a.ts);
+  
+  if (meals.length === 0) {
+    container.innerHTML = '';
+    emptyEl.classList.remove('hidden');
+    document.getElementById('pendingBanner').classList.add('hidden');
+    return;
+  }
+  
+  emptyEl.classList.add('hidden');
+
+  // Check pending
+  const pending = meals.filter(m => m.user !== currentUser && !hasRated(data, m.id, currentUser));
+  const pendBanner = document.getElementById('pendingBanner');
+  if (pending.length > 0) {
+    pendBanner.classList.remove('hidden');
+    document.getElementById('pendingCount').textContent = pending.length;
+  } else {
+    pendBanner.classList.add('hidden');
+  }
+  updatePendingBadge();
+
+  container.innerHTML = meals.map(m => {
+    const mt = MEAL_TYPES[m.type] || MEAL_TYPES.lunch;
+    const avg = getMealAvg(data, m.id);
+    const rCount = getMealRatingCount(data, m.id);
+    const isOwn = m.user === currentUser;
+    const rated = hasRated(data, m.id, currentUser);
+    const initial = m.user.charAt(0).toUpperCase();
+
+    let imgHtml = m.photo 
+      ? `<img class="mcard-img" src="${m.photo}" alt="Foto de comida">` 
+      : `<div class="mcard-imgph">${mt.icon}</div>`;
+
+    let footRight = '';
+    if (isOwn) {
+      footRight = `<span style="font-size:.75rem;color:var(--txt3)">Tu comida</span>`;
+    } else if (rated) {
+      footRight = `<span class="mcard-rated">✅ Evaluada</span>`;
+    } else {
+      footRight = `<button class="btn-rate" onclick="startRating('${m.id}')">⭐ Evaluar</button>`;
+    }
+
+    return `<div class="mcard">
+      <div class="mcard-head">
+        <div class="mcard-av">${initial}</div>
+        <div class="mcard-uinfo">
+          <div class="mcard-uname">${m.user}</div>
+          <div class="mcard-meta">
+            <span class="mtype ${mt.cls}">${mt.icon} ${mt.label}</span>
+            · ${fmtDate(m.ts)}
+          </div>
+        </div>
+      </div>
+      ${imgHtml}
+      ${m.comment ? `<div class="mcard-body"><div class="mcard-comment">${escHtml(m.comment)}</div></div>` : ''}
+      <div class="mcard-foot">
+        <div class="mcard-score">
+          ${avg !== null ? `⭐ ${avg.toFixed(1)} <span class="mcard-sc">(${rCount} eval.)</span>` : `<span class="mcard-sc">Sin evaluar</span>`}
+        </div>
+        ${footRight}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showPendingMeals() {
+  const data = getData();
+  const pending = data.meals.filter(m => m.user !== currentUser && !hasRated(data, m.id, currentUser));
+  if (pending.length > 0) startRating(pending[0].id);
+}
+
+function hasRated(data, mealId, user) {
+  return data.ratings.some(r => r.mealId === mealId && r.user === user);
+}
+
+function getMealRatings(data, mealId) {
+  return data.ratings.filter(r => r.mealId === mealId);
+}
+
+function getMealAvg(data, mealId) {
+  const ratings = getMealRatings(data, mealId);
+  if (ratings.length === 0) return null;
+  const sum = ratings.reduce((acc, r) => {
+    const paramAvg = PARAMS.reduce((s, p) => s + (r.scores[p.key] || 5), 0) / PARAMS.length;
+    return acc + paramAvg;
+  }, 0);
+  return sum / ratings.length;
+}
+
+function getMealRatingCount(data, mealId) {
+  return data.ratings.filter(r => r.mealId === mealId).length;
+}
+
+function updatePendingBadge() {
+  const data = getData();
+  const pending = data.meals.filter(m => m.user !== currentUser && !hasRated(data, m.id, currentUser));
+  const badge = document.getElementById('pendBadge');
+  if (pending.length > 0) {
+    badge.classList.remove('hidden');
+    badge.textContent = pending.length;
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+// ===== UPLOAD =====
+function resetUploadForm() {
+  selectedMealType = null;
+  selectedPhoto = null;
+  document.getElementById('mealComment').value = '';
+  document.getElementById('charCount').textContent = '0';
+  document.querySelectorAll('.mtopt').forEach(b => b.classList.remove('sel'));
+  const picker = document.getElementById('photoPicker');
+  picker.classList.remove('has');
+  picker.innerHTML = '<div class="photopick-icon">📷</div><div class="photopick-txt">Toca para hacer foto o elegir de galería</div>';
+}
+
+function selectMealType(type, btn) {
+  selectedMealType = type;
+  document.querySelectorAll('.mtopt').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function onPhotoSelected(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    selectedPhoto = ev.target.result;
+    const picker = document.getElementById('photoPicker');
+    picker.classList.add('has');
+    picker.innerHTML = `<img src="${selectedPhoto}" alt="Preview"><button class="photopick-rm" onclick="event.stopPropagation();removePhoto()">✕</button>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto() {
+  selectedPhoto = null;
+  const picker = document.getElementById('photoPicker');
+  picker.classList.remove('has');
+  picker.innerHTML = '<div class="photopick-icon">📷</div><div class="photopick-txt">Toca para hacer foto o elegir de galería</div>';
+  document.getElementById('fileInput').value = '';
+}
+
+function updateCharCount() {
+  document.getElementById('charCount').textContent = document.getElementById('mealComment').value.length;
+}
+
+function submitMeal() {
+  if (!selectedPhoto) return toast('Añade una foto de tu comida', 'err');
+  if (!selectedMealType) return toast('Selecciona el tipo de comida', 'err');
+
+  const data = getData();
+  const meal = {
+    id: genId(),
+    user: currentUser,
+    photo: selectedPhoto,
+    type: selectedMealType,
+    comment: document.getElementById('mealComment').value.trim(),
+    ts: Date.now(),
+    date: todayStr(),
+    week: weekStr()
+  };
+  data.meals.push(meal);
+  saveData(data);
+  toast('¡Comida subida! 🎉', 'ok');
+  resetUploadForm();
+  nav('feed');
+}
+
+// ===== RATING =====
+function startRating(mealId) {
+  const data = getData();
+  const meal = data.meals.find(m => m.id === mealId);
+  if (!meal) return;
+  if (meal.user === currentUser) return toast('No puedes evaluar tu propia comida', 'err');
+  if (hasRated(data, mealId, currentUser)) return toast('Ya has evaluado esta comida', 'err');
+
+  ratingMealId = mealId;
+  const mt = MEAL_TYPES[meal.type] || MEAL_TYPES.lunch;
+  const initial = meal.user.charAt(0).toUpperCase();
+
+  document.getElementById('ratePreview').innerHTML = `
+    ${meal.photo ? `<img class="rate-img" src="${meal.photo}" alt="Foto">` : `<div class="rate-img" style="display:flex;align-items:center;justify-content:center;font-size:3rem">${mt.icon}</div>`}
+    <div class="rate-info">
+      <div class="mcard-av">${initial}</div>
+      <div>
+        <div class="mcard-uname">${meal.user}</div>
+        <div class="mcard-meta"><span class="mtype ${mt.cls}">${mt.icon} ${mt.label}</span> · ${fmtDate(meal.ts)}</div>
+      </div>
+    </div>
+    ${meal.comment ? `<div style="padding:0 16px 12px;font-size:.85rem;color:var(--txt2)">"${escHtml(meal.comment)}"</div>` : ''}
+  `;
+
+  document.getElementById('rateParams').innerHTML = PARAMS.map(p => `
+    <div class="rate-p">
+      <div class="rate-ph">
+        <div class="rate-pn">${p.icon} ${p.name}</div>
+        <div class="rate-pv" id="rv-${p.key}">5</div>
+      </div>
+      <input type="range" class="rate-sl" min="1" max="10" value="5" id="rs-${p.key}" oninput="updateRateValue('${p.key}')">
+    </div>
+  `).join('');
+
+  updateRateAverage();
+  showScreen('rate');
+  screenStack.push('feed');
+}
+
+function updateRateValue(key) {
+  const val = document.getElementById('rs-' + key).value;
+  document.getElementById('rv-' + key).textContent = val;
+  updateRateAverage();
+}
+
+function updateRateAverage() {
+  const sum = PARAMS.reduce((s, p) => s + parseInt(document.getElementById('rs-' + p.key)?.value || 5), 0);
+  const avg = sum / PARAMS.length;
+  document.getElementById('rateAvg').textContent = avg.toFixed(1);
+}
+
+function submitRating() {
+  if (!ratingMealId) return;
+  const data = getData();
+  const scores = {};
+  PARAMS.forEach(p => { scores[p.key] = parseInt(document.getElementById('rs-' + p.key).value); });
+
+  const rating = {
+    id: genId(),
+    mealId: ratingMealId,
+    user: currentUser,
+    scores: scores,
+    ts: Date.now(),
+    date: todayStr()
+  };
+  data.ratings.push(rating);
+  saveData(data);
+  toast('¡Evaluación enviada! ⭐', 'ok');
+  ratingMealId = null;
+
+  // Check if more pending
+  const pending = data.meals.filter(m => m.user !== currentUser && !hasRated(data, m.id, currentUser));
+  if (pending.length > 0) {
+    setTimeout(() => startRating(pending[0].id), 400);
+  } else {
+    goBack();
+  }
+}
+
+// ===== RANKING =====
+function switchRankTab(tab, btn) {
+  currentRankTab = tab;
+  document.querySelectorAll('.rtab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderRanking();
+}
+
+function renderRanking() {
+  const data = getData();
+  const today = todayStr();
+  const week = weekStr();
+  const isDaily = currentRankTab === 'daily';
+
+  // Date display
+  const now = new Date();
+  document.getElementById('rankDate').textContent = isDaily
+    ? now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+    : `Semana ${week.split('-W')[1]} de ${now.getFullYear()}`;
+
+  // Filter meals
+  const meals = data.meals.filter(m => isDaily ? m.date === today : m.week === week);
+
+  if (meals.length === 0) {
+    document.getElementById('rankList').innerHTML = '';
+    document.getElementById('rankEmpty').classList.remove('hidden');
+    document.getElementById('topMealSection').classList.add('hidden');
+    return;
+  }
+  document.getElementById('rankEmpty').classList.add('hidden');
+
+  // Group by user
+  const userMeals = {};
+  meals.forEach(m => {
+    if (!userMeals[m.user]) userMeals[m.user] = [];
+    userMeals[m.user].push(m);
+  });
+
+  // Calculate averages
+  const ranking = Object.entries(userMeals).map(([user, uMeals]) => {
+    const scored = uMeals.filter(m => getMealAvg(data, m.id) !== null);
+    const avg = scored.length > 0
+      ? scored.reduce((s, m) => s + getMealAvg(data, m.id), 0) / scored.length
+      : null;
+    const best = scored.reduce((b, m) => {
+      const a = getMealAvg(data, m.id);
+      return a !== null && (b === null || a > getMealAvg(data, b.id)) ? m : b;
+    }, null);
+    return { user, meals: uMeals.length, avg, best };
+  }).sort((a, b) => (b.avg || 0) - (a.avg || 0));
+
+  document.getElementById('rankList').innerHTML = ranking.map((r, i) => {
+    const pos = i + 1;
+    const posClass = pos <= 3 ? `rpos-${pos}` : '';
+    const medal = pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : pos;
+    const initial = r.user.charAt(0).toUpperCase();
+    const bestInfo = r.best ? `Mejor: ${MEAL_TYPES[r.best.type]?.label || ''} (${getMealAvg(data, r.best.id)?.toFixed(1) || '-'})` : '';
+    return `<div class="ritem">
+      <div class="rpos ${posClass}">${medal}</div>
+      <div class="rav">${initial}</div>
+      <div class="rinfo">
+        <div class="rname">${r.user}</div>
+        <div class="rdetail">${r.meals} comidas · ${bestInfo}</div>
+      </div>
+      <div class="rscore">${r.avg !== null ? r.avg.toFixed(1) : '-'}</div>
+    </div>`;
+  }).join('');
+
+  // Top meal
+  const allScored = meals.filter(m => getMealAvg(data, m.id) !== null);
+  if (allScored.length > 0) {
+    const top = allScored.reduce((best, m) => getMealAvg(data, m.id) > getMealAvg(data, best.id) ? m : best);
+    const mt = MEAL_TYPES[top.type];
+    document.getElementById('topMealSection').classList.remove('hidden');
+    document.getElementById('topMealCard').innerHTML = `<div class="mcard" style="margin-bottom:0">
+      <div class="mcard-head">
+        <div class="mcard-av">${top.user.charAt(0)}</div>
+        <div class="mcard-uinfo">
+          <div class="mcard-uname">${top.user}</div>
+          <div class="mcard-meta"><span class="mtype ${mt.cls}">${mt.icon} ${mt.label}</span></div>
+        </div>
+        <div class="mcard-score">⭐ ${getMealAvg(data, top.id).toFixed(1)}</div>
+      </div>
+      ${top.photo ? `<img class="mcard-img" src="${top.photo}" style="aspect-ratio:16/9">` : ''}
+    </div>`;
+  } else {
+    document.getElementById('topMealSection').classList.add('hidden');
+  }
+}
+
+// ===== PROFILE =====
+function renderProfile() {
+  const data = getData();
+  const initial = currentUser.charAt(0).toUpperCase();
+  document.getElementById('profAvatar').textContent = initial;
+  document.getElementById('profName').textContent = currentUser;
+  document.getElementById('profSince').textContent = 'Miembro desde abr 2026';
+
+  const myMeals = data.meals.filter(m => m.user === currentUser);
+  const myRatings = data.ratings.filter(r => r.user === currentUser);
+  
+  // Average of my meals
+  const scoredMeals = myMeals.filter(m => getMealAvg(data, m.id) !== null);
+  const myAvg = scoredMeals.length > 0
+    ? scoredMeals.reduce((s, m) => s + getMealAvg(data, m.id), 0) / scoredMeals.length
+    : null;
+
+  document.getElementById('profMeals').textContent = myMeals.length;
+  document.getElementById('profAvg').textContent = myAvg !== null ? myAvg.toFixed(1) : '-';
+  document.getElementById('profRatings').textContent = myRatings.length;
+
+  // History
+  const histContainer = document.getElementById('historyList');
+  const histEmpty = document.getElementById('histEmpty');
+  if (myMeals.length === 0) {
+    histContainer.innerHTML = '';
+    histEmpty.classList.remove('hidden');
+  } else {
+    histEmpty.classList.add('hidden');
+    const sorted = [...myMeals].sort((a, b) => b.ts - a.ts).slice(0, 10);
+    histContainer.innerHTML = sorted.map(m => {
+      const mt = MEAL_TYPES[m.type];
+      const avg = getMealAvg(data, m.id);
+      return `<div class="hitem">
+        <div class="hthumb">${m.photo ? `<img src="${m.photo}" style="width:48px;height:48px;object-fit:cover;border-radius:8px">` : mt.icon}</div>
+        <div class="hinfo">
+          <div class="htype">${mt.icon} ${mt.label}</div>
+          <div class="hdate">${fmtDate(m.ts)}</div>
+        </div>
+        <div class="hscore">${avg !== null ? `⭐ ${avg.toFixed(1)}` : '—'}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Load note
+  loadDailyNote();
+}
+
+// ===== DAILY NOTE =====
+function selectMood(mood, btn) {
+  selectedMood = mood;
+  document.querySelectorAll('.moodo').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  autoSaveNote();
+}
+
+function autoSaveNote() {
+  clearTimeout(noteTimeout);
+  noteTimeout = setTimeout(() => {
+    const data = getData();
+    const key = `${currentUser}_${todayStr()}`;
+    data.notes[key] = {
+      mood: selectedMood,
+      text: document.getElementById('noteText').value.trim(),
+      ts: Date.now()
+    };
+    saveData(data);
+    const saved = document.getElementById('noteSaved');
+    saved.classList.remove('hidden');
+    setTimeout(() => saved.classList.add('hidden'), 2000);
+  }, 500);
+}
+
+function loadDailyNote() {
+  const data = getData();
+  const key = `${currentUser}_${todayStr()}`;
+  const note = data.notes[key];
+  selectedMood = null;
+  document.querySelectorAll('.moodo').forEach(b => b.classList.remove('sel'));
+  document.getElementById('noteText').value = '';
+  document.getElementById('noteSaved').classList.add('hidden');
+  if (note) {
+    if (note.mood) {
+      selectedMood = note.mood;
+      const moodBtn = document.querySelector(`.moodo[data-mood="${note.mood}"]`);
+      if (moodBtn) moodBtn.classList.add('sel');
+    }
+    document.getElementById('noteText').value = note.text || '';
+  }
+}
+
+// ===== SETTINGS =====
+function toggleNotif(el) {
+  const t = el.querySelector('.toggle');
+  t.classList.toggle('on');
+}
+
+function exportData() {
+  const data = getData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'food_rank_data.json'; a.click();
+  URL.revokeObjectURL(url);
+  toast('Datos exportados 📁', 'ok');
+}
+
+function confirmClear() {
+  if (confirm('⚠️ ¿Estás seguro? Se borrarán TODOS los datos de la app.')) {
+    localStorage.removeItem('frc_data');
+    toast('Datos borrados', 'ok');
+    renderFeed();
+    updatePendingBadge();
+  }
+}
+
+// ===== UTILS =====
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (type === 'ok' ? ' toast-ok' : type === 'err' ? ' toast-err' : '');
+  setTimeout(() => el.classList.add('show'), 10);
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ===== DEMO DATA =====
+function seedDemoData() {
+  const data = getData();
+  if (data.meals.length > 0) return;
+
+  const now = Date.now();
+  const demoMeals = [
+    { id: genId(), user: 'Lucía', photo: '', type: 'breakfast', comment: 'Tostadas integrales con aguacate y huevo pochado 🥑', ts: now - 7200000, date: todayStr(), week: weekStr() },
+    { id: genId(), user: 'Alex', photo: '', type: 'lunch', comment: 'Pollo a la plancha con arroz basmati y ensalada variada', ts: now - 14400000, date: todayStr(), week: weekStr() },
+    { id: genId(), user: 'Lucía', photo: '', type: 'lunch', comment: 'Salmón al horno con quinoa y verduras asadas 🐟', ts: now - 18000000, date: todayStr(), week: weekStr() },
+    { id: genId(), user: 'Alex', photo: '', type: 'breakfast', comment: 'Porridge de avena con frutos rojos y miel', ts: now - 21600000, date: todayStr(), week: weekStr() }
+  ];
+
+  const demoRatings = [
+    { id: genId(), mealId: demoMeals[0].id, user: 'Alex', scores: { quantity: 7, quality: 9, presentation: 8, balance: 9 }, ts: now - 3600000, date: todayStr() },
+    { id: genId(), mealId: demoMeals[1].id, user: 'Lucía', scores: { quantity: 8, quality: 7, presentation: 6, balance: 7 }, ts: now - 10800000, date: todayStr() }
+  ];
+
+  data.meals = demoMeals;
+  data.ratings = demoRatings;
+  saveData(data);
+}
+
+// ===== INIT =====
+seedDemoData();
+checkSession();
+</script>
+</body>
+</html>

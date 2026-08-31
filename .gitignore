@@ -1,0 +1,6 @@
+# APK compiladas: no se versionan
+*.apk
+
+# Sistema
+Thumbs.db
+desktop.ini
