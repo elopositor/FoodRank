@@ -151,8 +151,10 @@ Lo interesante no es solo lo que hace, sino dónde la realidad se apartó del pl
 Es un proyecto en uso real, no un ejercicio, y tiene lo que tienen los proyectos en uso real:
 
 - **Había una clave de API en el código.** La de Gemini estaba escrita como literal y, por
-  tanto, embebida en la APK. Está retirada de la copia publicada, pero eso no la desactiva:
-  toca **rotarla** y servirla desde un backend o Remote Config.
+  tanto, embebida en la APK. Se retiró de la copia publicada y el 31-08-2026 se **revocó y
+  rotó**: la clave que circula en las APK antiguas ya no funciona. La evaluación por IA queda
+  fuera de servicio en la v19 hasta reconstruir la app sirviendo la clave desde un backend o
+  Remote Config, nunca como literal.
 - **Las fotos van a un alojamiento público.** Se suben a `catbox.moe` sin autenticación, así
   que quien tenga la URL ve la imagen. Para fotos de comida de un grupo cerrado, lo coherente
   es Firebase Storage con reglas por grupo.

@@ -24,9 +24,10 @@ Se han omitido 119 ficheros sin valor de lectura: los que genera Hilt/Dagger (`*
 escrita en el propio código**, y por tanto embebida en la APK. En esta copia se ha sustituido
 por `CLAVE-RETIRADA-VER-LEEME`.
 
-Que no esté aquí no la desactiva: **cualquiera que tenga una APK de la v19 puede extraerla**,
-igual que se ha extraído para escribir esto. La clave hay que **revocarla y rotarla** en Google
-AI Studio, y en la app volver a entrar por un backend propio o por Remote Config, nunca como
+Que no esté aquí no la desactivaba: cualquiera que tuviera una APK de la v19 podía extraerla,
+igual que se extrajo para escribir esto. Por eso el 31-08-2026 la clave se **revocó**: la que va
+dentro de las APK ya no funciona, y la evaluación por IA de la v19 queda fuera de servicio. En
+la reconstrucción, la clave debe llegar desde un backend propio o por Remote Config, nunca como
 literal en el código.
 
 ## Cómo se regenera
