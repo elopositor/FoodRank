@@ -7,3 +7,6 @@ desktop.ini
 
 # Comprimidos de capturas recibidos por WhatsApp
 WhatsApp*.zip
+
+# Claves y credenciales locales: JAMAS al repositorio
+secretos/
