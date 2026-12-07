@@ -35,16 +35,12 @@ funcionar, que es que te importe quién puntúa.
 
 <table>
   <tr>
-    <td align="center"><b>Feed del grupo</b></td>
     <td align="center"><b>Evaluar una comida</b></td>
     <td align="center"><b>Bienestar diario</b></td>
-    <td align="center"><b>Seguimiento de la piel</b></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/img/app-feed.jpg" alt="Feed con las comidas del grupo y las pendientes de evaluar"></td>
     <td valign="top"><img src="docs/img/app-evaluar.jpg" alt="Pantalla de evaluación con varios parámetros y su media"></td>
     <td valign="top"><img src="docs/img/app-bienestar.jpg" alt="Registro diario de ánimo, energía, sueño y ansiedad"></td>
-    <td valign="top"><img src="docs/img/app-piel.jpg" alt="Mapa facial con el histórico de marcas por fecha"></td>
   </tr>
 </table>
 
